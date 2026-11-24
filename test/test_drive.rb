@@ -25,6 +25,41 @@ class TestDrive < Minitest::Test
     end
   end
 
+  def test_get
+    drive = RecordingDrive.new([[200, '{"id": "tmpl_1", "name": "Monthly template", "mimeType": "application/vnd.google-apps.presentation"}']])
+    file = drive.get("tmpl_1")
+    assert_equal({ id: "tmpl_1", name: "Monthly template", mime_type: "application/vnd.google-apps.presentation" }, file)
+
+    request = drive.requests.first
+    assert_equal "GET", request[:method]
+    assert_equal "https://www.googleapis.com/drive/v3/files/tmpl_1?supportsAllDrives=true&fields=id%2Cname%2CmimeType", request[:uri]
+    assert_equal "ya29.test", request[:token]
+  end
+
+  def test_get_with_other_fields
+    drive = RecordingDrive.new([[200, '{"id": "tmpl_1", "driveId": "0AB", "owners": [{"emailAddress": "me@example.com"}]}']])
+    file = drive.get("tmpl_1", fields: "id,driveId,owners(emailAddress)")
+    assert_equal({ id: "tmpl_1", drive_id: "0AB", owners: [{ email_address: "me@example.com" }] }, file)
+    assert_match(/fields=id%2CdriveId%2Cowners%28emailAddress%29\z/, drive.requests.first[:uri])
+  end
+
+  def test_get_of_a_file_drive_cannot_see_raises_not_found
+    drive = RecordingDrive.new([[404, '{"error": {"message": "File not found: tmpl_1."}}']])
+    error = assert_raises(Gslide::NotFoundError) { drive.get("tmpl_1") }
+    assert_equal "File not found: tmpl_1.", error.message
+
+    drive = RecordingDrive.new([])
+    assert_raises(ArgumentError) { drive.get("../x") }
+    assert_empty drive.requests
+  end
+
+  def test_get_is_retried_on_server_errors
+    drive = RecordingDrive.new([[503, "<html>Service Unavailable</html>"], [200, '{"id": "tmpl_1", "name": "T", "mimeType": "x"}']])
+    drive.define_singleton_method(:sleep) { |_seconds| } # no waiting between attempts
+    assert_equal "T", drive.get("tmpl_1")[:name]
+    assert_equal 2, drive.requests.size
+  end
+
   def test_copy_into_a_folder
     drive = RecordingDrive.new([[200, '{"id": "copy1"}']])
     assert_equal "copy1", drive.copy("tmpl_1", name: "Monthly Report", folder_id: "folder-1")

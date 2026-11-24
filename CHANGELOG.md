@@ -1,3 +1,7 @@
+## [0.2.1] - 2026-11-24
+
+- Add `Gslide::Models::Drive#get`, to look a file up (e.g. a template) before copying it; raises `Gslide::NotFoundError` when Drive cannot see the file
+
 ## [0.2.0] - 2026-11-14
 
 - Add `Gslide::Presentation.generate_object_id` and `Gslide::Presentation::OBJECT_ID_PATTERN`, for IDs of new pages and page elements

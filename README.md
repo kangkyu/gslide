@@ -92,10 +92,12 @@ pres.batch_update({
 #=> true
 ```
 
-Copy a template into a folder, rename a file, and trash a file. Works with the `drive.file` scope for files the user picked (for example with Google Picker) or the app created.
+Look a file up, copy a template into a folder, rename a file, and trash a file. Works with the `drive.file` scope for files the user picked (for example with Google Picker) or the app created.
 
 ```rb
 drive = Gslide::Drive.new(auth: editor)
+drive.get(template_id)
+#=> {id: "1nNv3fyCIrvAs754Zd5c6klCjMhP7D2rmX3T9nFpjW4Q", name: "Monthly template", mime_type: "application/vnd.google-apps.presentation"}
 deck_id = drive.copy(template_id, name: "Report", folder_id: folder_id)
 #=> "1itXwmlLbyTRa1QKhrsO16OhJPEJUK6eh2d1nqsQfuqY"
 drive.rename(deck_id, name: "Monthly Report")

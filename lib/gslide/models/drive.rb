@@ -2,11 +2,13 @@ require "gslide/concerns/requests"
 
 module Gslide
   module Models
-    # Drive calls for decks: copy a template (into a folder), rename a file, and trash a file.
-    # Works with the narrow `drive.file` scope for files the user picked or the app created, and
-    # with shared drives.
+    # Drive calls for decks: look a file up, copy a template (into a folder), rename a file, and
+    # trash a file. Works with the narrow `drive.file` scope for files the user picked or the app
+    # created, and with shared drives.
     #
     #   drive = Gslide::Models::Drive.new(auth: editor)
+    #   drive.get(template_id)
+    #   #=> { id: "1nNv3f...", name: "Monthly template", mime_type: "application/vnd.google-apps.presentation" }
     #   deck_id = drive.copy(template_id, name: "Monthly Report (draft)", folder_id: folder_id)
     #   drive.rename(deck_id, name: "Monthly Report")
     #   drive.trash(deck_id)
@@ -17,6 +19,21 @@ module Gslide
 
       def initialize(auth: nil)
         @auth = auth
+      end
+
+      # Looks a file up, e.g. to check that Drive lets the app see a template before copying it.
+      # Under the `drive.file` scope, Drive answers 404 for a file the user did not pick through
+      # the app and the app did not create, as for a file that does not exist.
+      # @param [String] file_id the file to look up.
+      # @param [String] fields the metadata fields wanted, comma separated.
+      # @return [Hash] the fields with snake_case symbol keys, e.g. +:mime_type+ for +mimeType+.
+      # @raise [Gslide::NotFoundError] when Drive cannot see the file.
+      # @see https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get
+      def get(file_id, fields: "id,name,mimeType")
+        uri = URI(GOOGLE_DRIVE + "/#{checked(file_id)}?supportsAllDrives=true&fields=#{URI.encode_www_form_component(fields)}")
+
+        response_body = get_request(uri, auth_token: @auth.token)
+        response_body.convert_keys { |k| k.snake_case.to_sym }
       end
 
       # @param [String] file_id the file to copy, e.g. a template presentation.
