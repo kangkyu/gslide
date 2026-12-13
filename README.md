@@ -5,6 +5,12 @@
 
 Welcome to Gslide! This is an approach to build a Google Slides file for practical use.
 
+## Demo
+
+<img width="1000" height="649" alt="demo" src="https://github.com/user-attachments/assets/b72deb16-b778-40b4-93d6-bcadf260c2a6" />
+
+A Rails app that fills a Google Slides file with this gem. See the [code for this slide](https://github.com/kangkyu/slide-gen-sample/blob/0e75b08/app/slide_templates/trending_videos_template.rb).
+
 ## Installation
 
 ```sh
