@@ -24,7 +24,12 @@ module Gslide
           raise ArgumentError, "object ID length must be within #{OBJECT_ID_LENGTHS}, not #{length}"
         end
 
-        SecureRandom.alphanumeric(length)
+        OBJECT_ID_FIRST_CHARS = [*"a".."z", *"A".."Z", *"0".."9", "_"].freeze
+        OBJECT_ID_CHARS = (OBJECT_ID_FIRST_CHARS + ["-", ":"]).freeze
+
+        first = OBJECT_ID_FIRST_CHARS.sample(random: SecureRandom)
+        rest = Array.new(length - 1) { OBJECT_ID_CHARS.sample(random: SecureRandom) }
+        first + rest.join
       end
 
       # @param [String] id_or_url a presentation id, or a sharing url holding one.
