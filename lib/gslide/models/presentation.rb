@@ -25,7 +25,8 @@ module Gslide
         unless OBJECT_ID_LENGTHS.cover?(length)
           raise ArgumentError, "object ID length must be within #{OBJECT_ID_LENGTHS}, not #{length}"
         end
-
+        # The object ID should start with a word character [a-zA-Z0-9_] and then
+        # followed by any number of the following characters [a-zA-Z0-9_-:].
         first = OBJECT_ID_FIRST_CHARS.sample(random: SecureRandom)
         # From ruby 3.3 it can be:
         # rest = SecureRandom.alphanumeric(length - 1, chars: OBJECT_ID_CHARS)
