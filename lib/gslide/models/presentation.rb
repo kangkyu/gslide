@@ -16,6 +16,8 @@ module Gslide
       # @see https://developers.google.com/slides/api/reference/rest/v1/presentations.pages#Page.FIELDS.object_id
       OBJECT_ID_PATTERN = /[a-zA-Z0-9_][a-zA-Z0-9_\-:]*/
       OBJECT_ID_LENGTHS = 5..50
+      OBJECT_ID_FIRST_CHARS = [*"a".."z", *"A".."Z", *"0".."9", "_"].freeze
+      OBJECT_ID_CHARS = (OBJECT_ID_FIRST_CHARS + ["-", ":"]).freeze
 
       # @param [Integer] length from 5 to 50.
       # @return [String] a random object ID for a new page element, e.g. "aZ3kq09XbP1t".
@@ -24,10 +26,9 @@ module Gslide
           raise ArgumentError, "object ID length must be within #{OBJECT_ID_LENGTHS}, not #{length}"
         end
 
-        OBJECT_ID_FIRST_CHARS = [*"a".."z", *"A".."Z", *"0".."9", "_"].freeze
-        OBJECT_ID_CHARS = (OBJECT_ID_FIRST_CHARS + ["-", ":"]).freeze
-
         first = OBJECT_ID_FIRST_CHARS.sample(random: SecureRandom)
+        # From ruby 3.3 it can be:
+        # rest = SecureRandom.alphanumeric(length - 1, chars: OBJECT_ID_CHARS)
         rest = Array.new(length - 1) { OBJECT_ID_CHARS.sample(random: SecureRandom) }
         first + rest.join
       end
